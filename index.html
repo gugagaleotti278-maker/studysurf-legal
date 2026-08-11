@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudySurf</title>
+<style>
+  :root { color-scheme: light dark; --fg:#1a1a1a; --muted:#5a5a5a; --bg:#ffffff; --rule:#e5e5e5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e8e8e8; --muted:#a0a0a0; --bg:#111214; --rule:#2a2c30; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:40px 20px 80px; background:var(--bg); color:var(--fg);
+         font:16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 34rem; margin: 0 auto; }
+  h1 { font-size:2rem; margin:0 0 .4rem; letter-spacing:-.02em; }
+  .tag { color:var(--muted); margin:0 0 2.5rem; }
+  nav { display:flex; flex-direction:column; gap:.6rem; }
+  nav a { display:block; padding:.9rem 1.1rem; border:1px solid var(--rule); border-radius:.7rem;
+          text-decoration:none; color:inherit; }
+  nav a span { display:block; color:var(--muted); font-size:.9rem; }
+  footer { margin-top:2.5rem; color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>StudySurf</h1>
+  <p class="tag">A study planner for students: homework, exams, timetable, focus timer and study statistics.</p>
+
+  <nav>
+    <a href="privacy.html">Privacy Policy<span>What we collect, why, and how to delete it all</span></a>
+    <a href="terms.html">Terms of Service<span>Account, subscriptions and AI features</span></a>
+    <a href="mailto:gugagaleotti278@gmail.com">Support<span>gugagaleotti278@gmail.com</span></a>
+  </nav>
+
+  <footer>Need your account deleted? You can do it yourself in the app: Profile → Log Out → Delete Account.</footer>
+</main>
+</body>
+</html>
