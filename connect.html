@@ -45,6 +45,27 @@
   button:focus-visible { outline:3px solid #ffd666; outline-offset:3px; }
   code { display:block; margin-top:8px; padding:12px 14px; border-radius:16px; background:#fff; color:#06305a;
          font:500 .92rem/1.4 ui-monospace, Menlo, monospace; overflow-wrap:anywhere; user-select:all; -webkit-user-select:all; }
+  /* Confirm and ending: a white card with the backpack on top. */
+  .ask, .done { --water:#1873d8; }
+  .ask { --sea:312px; }
+  .done { --sky1:#f7fbff; --sky2:#ddf1ff; --deep:#06305a; --water:#ffe3a0; --sea:410px; }
+  html:has(.done) { background:#ffe3a0; }
+  .done { background:#ffe3a0; }
+  .ask #zaino, .done #zaino { display:none; }
+  .ask main, .done main { width:min(100% - 32px, 25rem); padding:26px 22px 22px; margin-bottom:40px; border-radius:32px; background:#fff; color:#06305a;
+                          box-shadow:0 14px 34px rgba(6,48,90,.26); }
+  .ask main { margin-top:-56px; }
+  .done main { margin-top:-24px; }
+  .perch { position:absolute; left:50%; transform:translateX(-50%); pointer-events:none; }
+  .ask .perch { width:176px; top:-171px; }
+  .done .perch { width:290px; top:-279px; }
+  .ask .small, .ask .lead, .done .lead { color:#1b4c80; }
+  .ask .lead { margin-bottom:1.1rem; }
+  .ask ul { margin:1.1rem 0; } .ask li { margin:.65rem 0; }
+  .ask button, .done button { background:#1873d8; color:#fff; box-shadow:none; }
+  .ask button.quiet { background:#e3f0ff; color:#06305a; }
+  .ask button.link { background:none; color:#1259ad; }
+  .ask button:focus-visible, .done button:focus-visible { outline-color:#06305a; }
   @media (prefers-reduced-motion: reduce) { button { transition:none; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
@@ -72,6 +93,7 @@ const T = it ? {
   apple: "Continua con Apple",
   ask: n => `Collegare ${n} a StudySurf?`, canList: ["Potrà leggere compiti, verifiche, orario e materie", "Potrà aggiungere compiti e verifiche"],
   cannot: "Non potrà modificare o cancellare nulla", privacy: "Quello che legge viene inviato a questo servizio. Continua solo se hai iniziato tu il collegamento.",
+  done: "Tutto pronto!", doneText: n => `Ti riportiamo a ${n}…`, go: n => `Torna a ${n}`,
   back: h => `Dopo la conferma tornerai su ${h}`, as: e => `Account: ${e}`, yes: "Collega", no: "Annulla", other: "Usa un altro account",
   wait: "Un momento…", error: "Qualcosa non ha funzionato", retry: "Torna alla tua AI e riprova il collegamento.",
 } : {
@@ -83,6 +105,7 @@ const T = it ? {
   apple: "Continue with Apple",
   ask: n => `Connect ${n} to StudySurf?`, canList: ["It can read homework, tests, timetable and subjects", "It can add homework and tests"],
   cannot: "It cannot edit or delete anything", privacy: "What it reads is sent to that service. Continue only if you started this connection yourself.",
+  done: "All set!", doneText: n => `Taking you back to ${n}…`, go: n => `Back to ${n}`,
   back: h => `After confirming you will return to ${h}`, as: e => `Account: ${e}`, yes: "Connect", no: "Cancel", other: "Use another account",
   wait: "One moment…", error: "Something went wrong", retry: "Go back to your AI and start the connection again.",
 };
@@ -92,12 +115,15 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 const ICON = {
   apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.38.81c1.4-.02 2.28-1.27 3.14-2.52.99-1.45 1.4-2.85 1.42-2.92-.03-.01-2.72-1.04-2.73-4.14zM14.47 4.9c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.17 1.15.09 2.33-.58 3.04-1.44z"/></svg>',
   google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
-  yes: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#fff"/><path d="M8.5 14.5l3.8 3.8 7.4-8" fill="none" stroke="#1873d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  yes: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#1873d8"/><path d="M8.5 14.5l3.8 3.8 7.4-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   no: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#06305a"/><path d="M9.5 9.5l9 9m0-9l-9 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
 };
 const icon = (node, name) => { node.insertAdjacentHTML("afterbegin", ICON[name]); return node; };
 const row = (text, name) => { const li = el("li"); li.append(el("span", text)); return icon(li, name); };
-const show = (...nodes) => app.replaceChildren(...nodes);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const pose = name => { const i = el("img", "", "perch"); i.alt = ""; i.src = `connect/zaino-${name}${calm.matches ? "-fermo" : ""}.webp`; return i; };
+const scene = (name, ...nodes) => { document.body.className = name; app.replaceChildren(...nodes); dispatchEvent(new Event("resize")); };
+const show = (...nodes) => scene("", ...nodes);
 const list = (items, tag = "ul") => { const u = el(tag); u.append(...items); return u; };
 const button = (text, run, cls) => { const b = el("button", text, cls); b.onclick = async () => { app.querySelectorAll("button").forEach(x => x.disabled = true); try { await run(b); } catch (e) { fail(e); } }; return b; };
 const fail = e => { console.error(e); show(el("h1", T.error), el("p", T.retry, "lead"), el("p", e?.message ?? "", "lead small")); };
@@ -128,11 +154,17 @@ async function start() {
   const answer = method => async () => {
     const r = await sb.auth.oauth[method](id, { skipBrowserRedirect: true });
     if (r.error) throw r.error;
-    leave(r.data.redirect_url);
+    if (method === "denyAuthorization") return leave(r.data.redirect_url);
+    // The connection completes only when the AI gets the browser back, so never wait for a tap.
+    const go = () => leave(r.data.redirect_url);
+    scene("done", ending, el("h1", T.done), el("p", T.doneText(name), "lead"), button(T.go(name), go));
+    scrollTo(0, 0);
+    setTimeout(go, 4000);
   };
+  const name = data.client?.name || "?", ending = pose("relax"); // loaded now, ready for the ending
   let host = data.redirect_uri ?? ""; try { host = new URL(host).host || host; } catch {}
-  show(
-    el("h1", T.ask(data.client?.name || "?")), el("p", T.as(session.user.email ?? ""), "lead"),
+  scene("ask",
+    pose("foglio"), el("h1", T.ask(name)), el("p", T.as(session.user.email ?? ""), "lead"),
     list([...T.canList.map(x => row(x, "yes")), row(T.cannot, "no")]),
     el("p", T.privacy, "small"), el("p", T.back(host), "small"),
     button(T.yes, answer("approveAuthorization")), button(T.no, answer("denyAuthorization"), "quiet"),
@@ -151,29 +183,31 @@ start().catch(fail);
 
 // The sea of the app's Wave card (WaveSeaStyle.swift), with the backpack riding the front wave.
 (() => {
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const still = calm;
   const back = document.getElementById("back"), front = document.getElementById("front"), zaino = document.getElementById("zaino");
   const L = [[-22, 1.2, .9, .55, 0, "#cdebff", "#a9d6fb"], [-7, 1, 1.2, .8, 1.7, "#7cc0fa", "#4a9ef5"], [9, .9, .8, 1, 3.1, "#2bb0e6", "#1873d8"]];
+  const BEACH = [[-20, .8, .9, .55, 0, "#7cc0fa", "#7cc0fa"], [2, .8, 1.2, .8, 1.7, "#1d8cf8", "#1d8cf8"], [44, .6, .8, .6, 3.1, "#fff", "#fff"], [54, .6, .8, .6, 3.1, "#ffe3a0", "#ffe3a0"]];
   const AMP = 11, SPEED = 1.3;
   let w = 0, h = 0;
-  const y = (l, x, t) => {
+  const y = (l, x, t, base = .75) => {
     const r = (x - w / 2) / 430 * 2 * Math.PI, a = r * l[2] + t * SPEED * l[3] + l[4];
-    return h * .75 + l[0] - AMP * l[1] * (.88 * Math.cos(a) + .12 * Math.sin(r * l[2] * 2.3 - t * SPEED * l[3] * .7 + l[4] * 1.7));
+    return h * base + l[0] - AMP * l[1] * (.88 * Math.cos(a) + .12 * Math.sin(r * l[2] * 2.3 - t * SPEED * l[3] * .7 + l[4] * 1.7));
   };
   const size = () => {
     const d = Math.min(devicePixelRatio || 1, 2); w = back.clientWidth; h = back.clientHeight;
     for (const c of [back, front]) { c.width = w * d; c.height = h * d; c.getContext("2d").setTransform(d, 0, 0, d, 0, 0); }
     zaino.style.width = Math.min(h * .56, 210) + "px";
   };
-  const water = (c, l, t) => {
+  const water = (c, l, t, base) => {
     const g = c.createLinearGradient(0, h * .75 + l[0] - AMP, 0, h - 1); g.addColorStop(0, l[5]); g.addColorStop(1, l[6]);
     c.fillStyle = g; c.beginPath(); c.moveTo(0, h);
-    for (let x = 0; x <= w + 4; x += 4) c.lineTo(x, y(l, x, t));
+    for (let x = 0; x <= w + 4; x += 4) c.lineTo(x, y(l, x, t, base));
     c.lineTo(w + 4, h); c.fill();
   };
   const draw = t => {
     const b = back.getContext("2d"), f = front.getContext("2d"), m = zaino.offsetWidth, x = w / 2;
     b.clearRect(0, 0, w, h); f.clearRect(0, 0, w, h);
+    if (document.body.className === "done") return BEACH.forEach(l => water(b, l, t, .6));
     water(b, L[0], t); water(b, L[1], t); water(f, L[2], t);
     const top = y(L[2], x, t), slope = Math.atan2(y(L[2], x + 12, t) - top, 12) * 180 / Math.PI - 4;
     zaino.style.transform = `translate(${x - m / 2}px, ${top - m * .91}px) rotate(${slope}deg)`;
