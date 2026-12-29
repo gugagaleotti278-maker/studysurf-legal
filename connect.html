@@ -36,9 +36,9 @@ const T = it ? {
   setup: "Collega la tua AI a StudySurf", intro: "Incluso in tutti i piani a pagamento, Starter compreso.",
   steps: ["In Claude apri Impostazioni → Connettori e aggiungi un connettore personalizzato.", "Incolla questo indirizzo:", "Accedi con lo stesso account di StudySurf e conferma."],
   copy: "Copia l'indirizzo", copied: "Copiato",
-  needPlan: "Prima di collegarti apri StudySurf almeno una volta con il piano attivo. Per ora funziona solo con gli account Google.",
-  login: "Accedi a StudySurf", loginText: "Usa lo stesso account Google con cui entri nell'app.", google: "Continua con Google",
-  apple: "Se nell'app usi Apple, il collegamento non è ancora disponibile.",
+  needPlan: "Prima di collegarti apri StudySurf almeno una volta con il piano attivo.",
+  login: "Accedi a StudySurf", loginText: "Usa lo stesso accesso che usi nell'app.", google: "Continua con Google",
+  apple: "Continua con Apple",
   ask: n => `Collegare ${n} a StudySurf?`, can: "Potrà:", canList: ["leggere compiti, verifiche, orario e materie", "aggiungere compiti e verifiche"],
   cannot: "Non potrà modificare o cancellare nulla.", privacy: "Quello che legge viene inviato a questo servizio. Continua solo se hai iniziato tu il collegamento.",
   back: h => `Dopo la conferma tornerai su ${h}`, as: e => `Account: ${e}`, yes: "Collega", no: "Annulla", other: "Usa un altro account",
@@ -47,9 +47,9 @@ const T = it ? {
   setup: "Connect your AI to StudySurf", intro: "Included in every paid plan, Starter too.",
   steps: ["In Claude open Settings → Connectors and add a custom connector.", "Paste this address:", "Sign in with the same account you use in StudySurf and confirm."],
   copy: "Copy address", copied: "Copied",
-  needPlan: "Before connecting, open StudySurf at least once with your plan active. For now this works with Google accounts only.",
-  login: "Sign in to StudySurf", loginText: "Use the same Google account you use in the app.", google: "Continue with Google",
-  apple: "If you use Apple in the app, connecting is not available yet.",
+  needPlan: "Before connecting, open StudySurf at least once with your plan active.",
+  login: "Sign in to StudySurf", loginText: "Use the same sign-in you use in the app.", google: "Continue with Google",
+  apple: "Continue with Apple",
   ask: n => `Connect ${n} to StudySurf?`, can: "It will be able to:", canList: ["read homework, tests, timetable and subjects", "add homework and tests"],
   cannot: "It cannot edit or delete anything.", privacy: "What it reads is sent to that service. Continue only if you started this connection yourself.",
   back: h => `After confirming you will return to ${h}`, as: e => `Account: ${e}`, yes: "Connect", no: "Cancel", other: "Use another account",
@@ -75,10 +75,12 @@ async function start() {
   const sb = supabase.createClient(URL_, "sb_publishable_Dzxv-fknxjl_svFF2hY3Jg_9Gahm9U0", { auth: { flowType: "pkce", storage: sessionStorage } });
   const { data: { session } } = await sb.auth.getSession();
   if (!session) {
-    return show(el("h1", T.login), el("p", T.loginText), button(T.google, async () => {
-      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } });
+    const signIn = (provider, queryParams) => async () => {
+      const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname, queryParams } });
       if (error) throw error;
-    }, "main"), el("p", T.apple, "muted"));
+    };
+    return show(el("h1", T.login), el("p", T.loginText),
+      button(T.apple, signIn("apple"), "main"), button(T.google, signIn("google", { prompt: "select_account" }), "main"));
   }
   const { data, error } = await sb.auth.oauth.getAuthorizationDetails(id);
   if (error) throw error;
