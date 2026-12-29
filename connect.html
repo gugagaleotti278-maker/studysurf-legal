@@ -4,28 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>StudySurf — Connect your AI</title>
+<meta name="theme-color" content="#f7fbff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1a2b" media="(prefers-color-scheme: dark)">
+<title>StudySurf MCP</title>
+<link rel="icon" href="connect/zaino-tavola-fermo.webp">
 <style>
-  :root { color-scheme: light dark; --fg:#1a1a1a; --muted:#5a5a5a; --bg:#ffffff; --rule:#e5e5e5; --blue:#1a85f2; }
-  @media (prefers-color-scheme: dark) { :root { --fg:#e8e8e8; --muted:#a0a0a0; --bg:#111214; --rule:#2a2c30; } }
+  @font-face { font-family:Dela; src:url(connect/dela.woff2) format("woff2"); font-display:swap; }
+  @font-face { font-family:Rubik; src:url(connect/rubik.woff2) format("woff2"); font-weight:300 900; font-display:swap; }
+  /* The app's Wave card, as a page: same sky, same three waters. */
+  :root { color-scheme:light dark; --sky1:#f7fbff; --sky2:#ddf1ff; --deep:#06305a; --water:#1873d8; --sea:clamp(280px, 41vh, 400px); }
+  @media (prefers-color-scheme: dark) { :root { --sky1:#0f1a2b; --sky2:#18324f; --deep:#eaf4ff; } }
   * { box-sizing:border-box; }
-  body { margin:0; padding:40px 20px 80px; background:var(--bg); color:var(--fg);
-         font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  main { max-width:28rem; margin:0 auto; }
-  h1 { font-size:1.7rem; line-height:1.2; margin:0 0 .8rem; letter-spacing:-.02em; overflow-wrap:anywhere; }
-  .muted { color:var(--muted); font-size:.92rem; overflow-wrap:anywhere; }
-  ul, ol { padding-left:1.2rem; } li { margin:.4rem 0; }
-  button { font:inherit; font-weight:600; width:100%; padding:.85rem; border-radius:.8rem; border:1px solid var(--rule);
-           background:transparent; color:inherit; cursor:pointer; margin-top:.7rem; }
-  button.main { background:var(--blue); border-color:var(--blue); color:#fff; }
-  button:disabled { opacity:.5; }
-  code { display:block; padding:.8rem 1rem; border:1px solid var(--rule); border-radius:.7rem; overflow-wrap:anywhere; font-size:.88rem; }
-  a { color:inherit; }
+  html { background:var(--water); }
+  body { margin:0; min-height:100vh; min-height:100dvh; color:#fff; font:500 1.0625rem/1.5 Rubik, system-ui, sans-serif;
+         background:linear-gradient(var(--water) var(--sea), #1257ac); }
+  header { position:relative; height:var(--sea); overflow:hidden; background:linear-gradient(var(--sky1), var(--sky2) 70% 90%, var(--water) 90%); }
+  header canvas { position:absolute; inset:0; width:100%; height:100%; }
+  header img { position:absolute; left:0; top:0; will-change:transform; }
+  .brand { position:absolute; inset:clamp(18px, 4vh, 34px) 0 auto; margin:0; text-align:center; color:var(--deep);
+           font:400 clamp(1.6rem, 7.4vw, 2.5rem)/1.1 Dela, Rubik, sans-serif; letter-spacing:-.01em; }
+  main { position:relative; width:min(100% - 40px, 26rem); margin:-6px auto 0; padding:0 0 56px; }
+  h1 { font-size:clamp(1.65rem, 7vw, 2.05rem); font-weight:800; line-height:1.12; letter-spacing:-.015em; margin:0 0 .5rem;
+       text-align:center; text-wrap:balance; overflow-wrap:anywhere; }
+  p { margin:0 0 .9rem; overflow-wrap:anywhere; }
+  .lead { text-align:center; text-wrap:balance; margin-bottom:1.5rem; }
+  .small { font-size:.94rem; font-weight:400; line-height:1.45; }
+  ul, ol { list-style:none; margin:1.3rem 0; padding:0; }
+  li { display:grid; grid-template-columns:28px minmax(0, 1fr); gap:12px; margin:.75rem 0; }
+  li svg { width:28px; height:28px; margin-top:-1px; }
+  ol { counter-reset:n; }
+  ol > li::before { counter-increment:n; content:counter(n); font-weight:800; font-size:1.5rem; line-height:1.05; text-align:center; }
+  button { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:56px; padding:10px 20px; margin-top:12px;
+           border:0; border-radius:28px; font:700 1.0625rem/1.2 Rubik, system-ui, sans-serif; color:#06305a; background:#fff; cursor:pointer;
+           box-shadow:0 6px 18px rgba(6,48,90,.3); transition:transform .12s; }
+  button:active { transform:scale(.97); }
+  button svg { width:21px; height:21px; flex:none; }
+  button.quiet { background:rgba(6,48,90,.28); color:#fff; box-shadow:none; }
+  button.link { background:none; color:#fff; box-shadow:none; min-height:44px; font-weight:500; font-size:1rem; text-decoration:underline; text-underline-offset:3px; }
+  button:disabled { opacity:.6; cursor:default; }
+  button:focus-visible { outline:3px solid #ffd666; outline-offset:3px; }
+  code { display:block; margin-top:8px; padding:12px 14px; border-radius:16px; background:#fff; color:#06305a;
+         font:500 .92rem/1.4 ui-monospace, Menlo, monospace; overflow-wrap:anywhere; user-select:all; -webkit-user-select:all; }
+  @media (prefers-reduced-motion: reduce) { button { transition:none; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
         integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 </head>
 <body>
+<header>
+  <canvas id="back"></canvas>
+  <img id="zaino" src="connect/zaino-tavola-fermo.webp" alt="">
+  <canvas id="front"></canvas>
+  <p class="brand">StudySurf MCP</p>
+</header>
 <main id="app" aria-live="polite"></main>
 <script>
 const URL_ = "https://qvleiihurafomfhjmlzx.supabase.co";
@@ -39,8 +70,8 @@ const T = it ? {
   needPlan: "Prima di collegarti apri StudySurf almeno una volta con il piano attivo.",
   login: "Accedi a StudySurf", loginText: "Usa lo stesso accesso che usi nell'app.", google: "Continua con Google",
   apple: "Continua con Apple",
-  ask: n => `Collegare ${n} a StudySurf?`, can: "Potrà:", canList: ["leggere compiti, verifiche, orario e materie", "aggiungere compiti e verifiche"],
-  cannot: "Non potrà modificare o cancellare nulla.", privacy: "Quello che legge viene inviato a questo servizio. Continua solo se hai iniziato tu il collegamento.",
+  ask: n => `Collegare ${n} a StudySurf?`, canList: ["Potrà leggere compiti, verifiche, orario e materie", "Potrà aggiungere compiti e verifiche"],
+  cannot: "Non potrà modificare o cancellare nulla", privacy: "Quello che legge viene inviato a questo servizio. Continua solo se hai iniziato tu il collegamento.",
   back: h => `Dopo la conferma tornerai su ${h}`, as: e => `Account: ${e}`, yes: "Collega", no: "Annulla", other: "Usa un altro account",
   wait: "Un momento…", error: "Qualcosa non ha funzionato", retry: "Torna alla tua AI e riprova il collegamento.",
 } : {
@@ -50,18 +81,26 @@ const T = it ? {
   needPlan: "Before connecting, open StudySurf at least once with your plan active.",
   login: "Sign in to StudySurf", loginText: "Use the same sign-in you use in the app.", google: "Continue with Google",
   apple: "Continue with Apple",
-  ask: n => `Connect ${n} to StudySurf?`, can: "It will be able to:", canList: ["read homework, tests, timetable and subjects", "add homework and tests"],
-  cannot: "It cannot edit or delete anything.", privacy: "What it reads is sent to that service. Continue only if you started this connection yourself.",
+  ask: n => `Connect ${n} to StudySurf?`, canList: ["It can read homework, tests, timetable and subjects", "It can add homework and tests"],
+  cannot: "It cannot edit or delete anything", privacy: "What it reads is sent to that service. Continue only if you started this connection yourself.",
   back: h => `After confirming you will return to ${h}`, as: e => `Account: ${e}`, yes: "Connect", no: "Cancel", other: "Use another account",
   wait: "One moment…", error: "Something went wrong", retry: "Go back to your AI and start the connection again.",
 };
 const app = document.getElementById("app");
 // Names come from whoever registered the app: always text, never HTML.
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const ICON = {
+  apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.38.81c1.4-.02 2.28-1.27 3.14-2.52.99-1.45 1.4-2.85 1.42-2.92-.03-.01-2.72-1.04-2.73-4.14zM14.47 4.9c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.17 1.15.09 2.33-.58 3.04-1.44z"/></svg>',
+  google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+  yes: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#fff"/><path d="M8.5 14.5l3.8 3.8 7.4-8" fill="none" stroke="#1873d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  no: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#06305a"/><path d="M9.5 9.5l9 9m0-9l-9 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+};
+const icon = (node, name) => { node.insertAdjacentHTML("afterbegin", ICON[name]); return node; };
+const row = (text, name) => { const li = el("li"); li.append(el("span", text)); return icon(li, name); };
 const show = (...nodes) => app.replaceChildren(...nodes);
-const list = (items, tag = "ul") => { const u = el(tag); items.forEach(i => u.append(typeof i === "string" ? el("li", i) : i)); return u; };
+const list = (items, tag = "ul") => { const u = el(tag); u.append(...items); return u; };
 const button = (text, run, cls) => { const b = el("button", text, cls); b.onclick = async () => { app.querySelectorAll("button").forEach(x => x.disabled = true); try { await run(b); } catch (e) { fail(e); } }; return b; };
-const fail = e => { console.error(e); show(el("h1", T.error), el("p", T.retry), el("p", e?.message ?? "", "muted")); };
+const fail = e => { console.error(e); show(el("h1", T.error), el("p", T.retry, "lead"), el("p", e?.message ?? "", "lead small")); };
 
 async function start() {
   if (window.top !== window.self) return; // never inside someone else's page
@@ -71,7 +110,7 @@ async function start() {
   if (params.get("error")) throw new Error(params.get("error_description") || params.get("error"));
   if (!id) return setup();
 
-  show(el("p", T.wait));
+  show(el("h1", T.wait));
   const sb = supabase.createClient(URL_, "sb_publishable_Dzxv-fknxjl_svFF2hY3Jg_9Gahm9U0", { auth: { flowType: "pkce", storage: sessionStorage } });
   const { data: { session } } = await sb.auth.getSession();
   if (!session) {
@@ -79,8 +118,8 @@ async function start() {
       const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname, queryParams } });
       if (error) throw error;
     };
-    return show(el("h1", T.login), el("p", T.loginText),
-      button(T.apple, signIn("apple"), "main"), button(T.google, signIn("google", { prompt: "select_account" }), "main"));
+    return show(el("h1", T.login), el("p", T.loginText, "lead"),
+      icon(button(T.apple, signIn("apple")), "apple"), icon(button(T.google, signIn("google", { prompt: "select_account" })), "google"));
   }
   const { data, error } = await sb.auth.oauth.getAuthorizationDetails(id);
   if (error) throw error;
@@ -93,20 +132,60 @@ async function start() {
   };
   let host = data.redirect_uri ?? ""; try { host = new URL(host).host || host; } catch {}
   show(
-    el("h1", T.ask(data.client?.name || "?")), el("p", T.as(session.user.email ?? ""), "muted"),
-    el("p", T.can), list(T.canList), el("p", T.cannot), el("p", T.privacy, "muted"), el("p", T.back(host), "muted"),
-    button(T.yes, answer("approveAuthorization"), "main"), button(T.no, answer("denyAuthorization")),
-    button(T.other, async () => { await sb.auth.signOut({ scope: "local" }); location.replace(location.pathname + "?authorization_id=" + encodeURIComponent(id)); }),
+    el("h1", T.ask(data.client?.name || "?")), el("p", T.as(session.user.email ?? ""), "lead"),
+    list([...T.canList.map(x => row(x, "yes")), row(T.cannot, "no")]),
+    el("p", T.privacy, "small"), el("p", T.back(host), "small"),
+    button(T.yes, answer("approveAuthorization")), button(T.no, answer("denyAuthorization"), "quiet"),
+    button(T.other, async () => { await sb.auth.signOut({ scope: "local" }); location.replace(location.pathname + "?authorization_id=" + encodeURIComponent(id)); }, "link"),
   );
 }
 
 function setup() {
-  const paste = el("li", T.steps[1]); paste.append(el("code", MCP));
-  const b = el("button", T.copy, "main");
+  const step = (text, ...more) => { const li = el("li"), d = el("div", text); d.append(...more); li.append(d); return li; };
+  const b = el("button", T.copy);
   b.onclick = async () => { await navigator.clipboard.writeText(MCP); b.textContent = T.copied; };
-  show(el("h1", T.setup), el("p", T.intro), list([T.steps[0], paste, T.steps[2]], "ol"), b, el("p", T.needPlan, "muted"));
+  show(el("h1", T.setup), el("p", T.intro, "lead"),
+    list([step(T.steps[0]), step(T.steps[1], el("code", MCP), b), step(T.steps[2])], "ol"), el("p", T.needPlan, "small"));
 }
 start().catch(fail);
+
+// The sea of the app's Wave card (WaveSeaStyle.swift), with the backpack riding the front wave.
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const back = document.getElementById("back"), front = document.getElementById("front"), zaino = document.getElementById("zaino");
+  const L = [[-22, 1.2, .9, .55, 0, "#cdebff", "#a9d6fb"], [-7, 1, 1.2, .8, 1.7, "#7cc0fa", "#4a9ef5"], [9, .9, .8, 1, 3.1, "#2bb0e6", "#1873d8"]];
+  const AMP = 11, SPEED = 1.3;
+  let w = 0, h = 0;
+  const y = (l, x, t) => {
+    const r = (x - w / 2) / 430 * 2 * Math.PI, a = r * l[2] + t * SPEED * l[3] + l[4];
+    return h * .75 + l[0] - AMP * l[1] * (.88 * Math.cos(a) + .12 * Math.sin(r * l[2] * 2.3 - t * SPEED * l[3] * .7 + l[4] * 1.7));
+  };
+  const size = () => {
+    const d = Math.min(devicePixelRatio || 1, 2); w = back.clientWidth; h = back.clientHeight;
+    for (const c of [back, front]) { c.width = w * d; c.height = h * d; c.getContext("2d").setTransform(d, 0, 0, d, 0, 0); }
+    zaino.style.width = Math.min(h * .56, 210) + "px";
+  };
+  const water = (c, l, t) => {
+    const g = c.createLinearGradient(0, h * .75 + l[0] - AMP, 0, h - 1); g.addColorStop(0, l[5]); g.addColorStop(1, l[6]);
+    c.fillStyle = g; c.beginPath(); c.moveTo(0, h);
+    for (let x = 0; x <= w + 4; x += 4) c.lineTo(x, y(l, x, t));
+    c.lineTo(w + 4, h); c.fill();
+  };
+  const draw = t => {
+    const b = back.getContext("2d"), f = front.getContext("2d"), m = zaino.offsetWidth, x = w / 2;
+    b.clearRect(0, 0, w, h); f.clearRect(0, 0, w, h);
+    water(b, L[0], t); water(b, L[1], t); water(f, L[2], t);
+    const top = y(L[2], x, t), slope = Math.atan2(y(L[2], x + 12, t) - top, 12) * 180 / Math.PI - 4;
+    zaino.style.transform = `translate(${x - m / 2}px, ${top - m * .91}px) rotate(${slope}deg)`;
+  };
+  const loop = ms => { if (still.matches) return; draw(ms / 1000); requestAnimationFrame(loop); };
+  const begin = () => {
+    zaino.src = "connect/zaino-tavola" + (still.matches ? "-fermo" : "") + ".webp";
+    size(); draw(0); if (!still.matches) requestAnimationFrame(loop);
+  };
+  still.addEventListener("change", begin); addEventListener("resize", () => { size(); draw(performance.now() / 1000); });
+  begin();
+})();
 </script>
 </body>
 </html>
