@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>StudySurf — Connect your AI</title>
+<style>
+  :root { color-scheme: light dark; --fg:#1a1a1a; --muted:#5a5a5a; --bg:#ffffff; --rule:#e5e5e5; --blue:#1a85f2; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#e8e8e8; --muted:#a0a0a0; --bg:#111214; --rule:#2a2c30; } }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:40px 20px 80px; background:var(--bg); color:var(--fg);
+         font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width:28rem; margin:0 auto; }
+  h1 { font-size:1.7rem; line-height:1.2; margin:0 0 .8rem; letter-spacing:-.02em; overflow-wrap:anywhere; }
+  .muted { color:var(--muted); font-size:.92rem; overflow-wrap:anywhere; }
+  ul, ol { padding-left:1.2rem; } li { margin:.4rem 0; }
+  button { font:inherit; font-weight:600; width:100%; padding:.85rem; border-radius:.8rem; border:1px solid var(--rule);
+           background:transparent; color:inherit; cursor:pointer; margin-top:.7rem; }
+  button.main { background:var(--blue); border-color:var(--blue); color:#fff; }
+  button:disabled { opacity:.5; }
+  code { display:block; padding:.8rem 1rem; border:1px solid var(--rule); border-radius:.7rem; overflow-wrap:anywhere; font-size:.88rem; }
+  a { color:inherit; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
+        integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+const URL_ = "https://qvleiihurafomfhjmlzx.supabase.co";
+const MCP = URL_ + "/functions/v1/mcp";
+const it = navigator.language.toLowerCase().startsWith("it");
+document.documentElement.lang = it ? "it" : "en";
+const T = it ? {
+  setup: "Collega la tua AI a StudySurf", intro: "Incluso in tutti i piani a pagamento, Starter compreso.",
+  steps: ["In Claude apri Impostazioni → Connettori e aggiungi un connettore personalizzato.", "Incolla questo indirizzo:", "Accedi con lo stesso account di StudySurf e conferma."],
+  copy: "Copia l'indirizzo", copied: "Copiato",
+  needPlan: "Prima di collegarti apri StudySurf almeno una volta con il piano attivo. Per ora funziona solo con gli account Google.",
+  login: "Accedi a StudySurf", loginText: "Usa lo stesso account Google con cui entri nell'app.", google: "Continua con Google",
+  apple: "Se nell'app usi Apple, il collegamento non è ancora disponibile.",
+  ask: n => `Collegare ${n} a StudySurf?`, can: "Potrà:", canList: ["leggere compiti, verifiche, orario e materie", "aggiungere compiti e verifiche"],
+  cannot: "Non potrà modificare o cancellare nulla.", privacy: "Quello che legge viene inviato a questo servizio. Continua solo se hai iniziato tu il collegamento.",
+  back: h => `Dopo la conferma tornerai su ${h}`, as: e => `Account: ${e}`, yes: "Collega", no: "Annulla", other: "Usa un altro account",
+  wait: "Un momento…", error: "Qualcosa non ha funzionato", retry: "Torna alla tua AI e riprova il collegamento.",
+} : {
+  setup: "Connect your AI to StudySurf", intro: "Included in every paid plan, Starter too.",
+  steps: ["In Claude open Settings → Connectors and add a custom connector.", "Paste this address:", "Sign in with the same account you use in StudySurf and confirm."],
+  copy: "Copy address", copied: "Copied",
+  needPlan: "Before connecting, open StudySurf at least once with your plan active. For now this works with Google accounts only.",
+  login: "Sign in to StudySurf", loginText: "Use the same Google account you use in the app.", google: "Continue with Google",
+  apple: "If you use Apple in the app, connecting is not available yet.",
+  ask: n => `Connect ${n} to StudySurf?`, can: "It will be able to:", canList: ["read homework, tests, timetable and subjects", "add homework and tests"],
+  cannot: "It cannot edit or delete anything.", privacy: "What it reads is sent to that service. Continue only if you started this connection yourself.",
+  back: h => `After confirming you will return to ${h}`, as: e => `Account: ${e}`, yes: "Connect", no: "Cancel", other: "Use another account",
+  wait: "One moment…", error: "Something went wrong", retry: "Go back to your AI and start the connection again.",
+};
+const app = document.getElementById("app");
+// Names come from whoever registered the app: always text, never HTML.
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const show = (...nodes) => app.replaceChildren(...nodes);
+const list = (items, tag = "ul") => { const u = el(tag); items.forEach(i => u.append(typeof i === "string" ? el("li", i) : i)); return u; };
+const button = (text, run, cls) => { const b = el("button", text, cls); b.onclick = async () => { app.querySelectorAll("button").forEach(x => x.disabled = true); try { await run(b); } catch (e) { fail(e); } }; return b; };
+const fail = e => { console.error(e); show(el("h1", T.error), el("p", T.retry), el("p", e?.message ?? "", "muted")); };
+
+async function start() {
+  if (window.top !== window.self) return; // never inside someone else's page
+  const params = new URLSearchParams(location.search);
+  if (params.get("authorization_id")) sessionStorage.setItem("authorization_id", params.get("authorization_id"));
+  const id = params.get("authorization_id") || (params.has("code") ? sessionStorage.getItem("authorization_id") : null);
+  if (params.get("error")) throw new Error(params.get("error_description") || params.get("error"));
+  if (!id) return setup();
+
+  show(el("p", T.wait));
+  const sb = supabase.createClient(URL_, "sb_publishable_Dzxv-fknxjl_svFF2hY3Jg_9Gahm9U0", { auth: { flowType: "pkce", storage: sessionStorage } });
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    return show(el("h1", T.login), el("p", T.loginText), button(T.google, async () => {
+      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } });
+      if (error) throw error;
+    }, "main"), el("p", T.apple, "muted"));
+  }
+  const { data, error } = await sb.auth.oauth.getAuthorizationDetails(id);
+  if (error) throw error;
+  const leave = to => { sessionStorage.removeItem("authorization_id"); location.replace(to); };
+  if (!data.authorization_id) return leave(data.redirect_url);
+  const answer = method => async () => {
+    const r = await sb.auth.oauth[method](id, { skipBrowserRedirect: true });
+    if (r.error) throw r.error;
+    leave(r.data.redirect_url);
+  };
+  let host = data.redirect_uri ?? ""; try { host = new URL(host).host || host; } catch {}
+  show(
+    el("h1", T.ask(data.client?.name || "?")), el("p", T.as(session.user.email ?? ""), "muted"),
+    el("p", T.can), list(T.canList), el("p", T.cannot), el("p", T.privacy, "muted"), el("p", T.back(host), "muted"),
+    button(T.yes, answer("approveAuthorization"), "main"), button(T.no, answer("denyAuthorization")),
+    button(T.other, async () => { await sb.auth.signOut({ scope: "local" }); location.replace(location.pathname + "?authorization_id=" + encodeURIComponent(id)); }),
+  );
+}
+
+function setup() {
+  const paste = el("li", T.steps[1]); paste.append(el("code", MCP));
+  const b = el("button", T.copy, "main");
+  b.onclick = async () => { await navigator.clipboard.writeText(MCP); b.textContent = T.copied; };
+  show(el("h1", T.setup), el("p", T.intro), list([T.steps[0], paste, T.steps[2]], "ol"), b, el("p", T.needPlan, "muted"));
+}
+start().catch(fail);
+</script>
+</body>
+</html>
