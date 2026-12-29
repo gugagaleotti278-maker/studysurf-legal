@@ -15,8 +15,8 @@
   :root { color-scheme:light dark; --sky1:#f7fbff; --sky2:#ddf1ff; --deep:#06305a; --water:#1873d8; --sea:clamp(280px, 41vh, 400px); }
   @media (prefers-color-scheme: dark) { :root { --sky1:#0f1a2b; --sky2:#18324f; --deep:#eaf4ff; } }
   * { box-sizing:border-box; }
-  html { background:var(--water); }
-  body { margin:0; min-height:100vh; min-height:100dvh; color:#fff; font:500 1.0625rem/1.5 Rubik, system-ui, sans-serif;
+  html { background:#1257ac; }
+  body { margin:0; display:flow-root; min-height:100vh; min-height:100dvh; color:#fff; font:500 1.0625rem/1.5 Rubik, system-ui, sans-serif;
          background:linear-gradient(var(--water) var(--sea), #1257ac); }
   header { position:relative; height:var(--sea); overflow:hidden; background:linear-gradient(var(--sky1), var(--sky2) 70% 90%, var(--water) 90%); }
   header canvas { position:absolute; inset:0; width:100%; height:100%; }
