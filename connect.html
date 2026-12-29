@@ -87,8 +87,8 @@ const it = navigator.language.toLowerCase().startsWith("it");
 document.documentElement.lang = it ? "it" : "en";
 const T = it ? {
   setup: "Collega la tua AI a StudySurf", intro: "Incluso in tutti i piani a pagamento, Starter compreso.",
-  steps: ["Premi il pulsante: si apre Claude con nome e indirizzo già scritti.", "In Claude premi Aggiungi, poi Connetti.", "Accedi con lo stesso account di StudySurf e conferma."],
-  open: "Collega a Claude", other_ai: "Con un'altra AI cerca “Connettori”, aggiungine uno personalizzato e incolla questo indirizzo:",
+  steps: ["Premi il pulsante: copia l'indirizzo e apre Claude.", "In Claude premi Aggiungi e incolla l'indirizzo.", "Premi Connetti e accedi con lo stesso account di StudySurf."],
+  open: "Copia e apri Claude", other_ai: "Con un'altra AI cerca “Connettori”, aggiungine uno personalizzato e incolla questo indirizzo:",
   copy: "Copia l'indirizzo", copied: "Copiato",
   needPlan: "Prima di collegarti apri StudySurf almeno una volta con il piano attivo.",
   login: "Accedi a StudySurf", loginText: "Usa lo stesso accesso che usi nell'app.", google: "Continua con Google",
@@ -100,8 +100,8 @@ const T = it ? {
   wait: "Un momento…", error: "Qualcosa non ha funzionato", retry: "Torna alla tua AI e riprova il collegamento.",
 } : {
   setup: "Connect your AI to StudySurf", intro: "Included in every paid plan, Starter too.",
-  steps: ["Press the button: Claude opens with the name and address already filled in.", "In Claude press Add, then Connect.", "Sign in with the same account you use in StudySurf and confirm."],
-  open: "Connect to Claude", other_ai: "With another AI, look for “Connectors”, add a custom one and paste this address:",
+  steps: ["Press the button: it copies the address and opens Claude.", "In Claude press Add and paste the address.", "Press Connect and sign in with the same account you use in StudySurf."],
+  open: "Copy and open Claude", other_ai: "With another AI, look for “Connectors”, add a custom one and paste this address:",
   copy: "Copy address", copied: "Copied",
   needPlan: "Before connecting, open StudySurf at least once with your plan active.",
   login: "Sign in to StudySurf", loginText: "Use the same sign-in you use in the app.", google: "Continue with Google",
@@ -178,7 +178,8 @@ async function start() {
 function setup() {
   const step = (text, ...more) => { const li = el("li"), d = el("div", text); d.append(...more); li.append(d); return li; };
   const go = el("button", T.open);
-  go.onclick = () => { location.href = "https://claude.ai/customize/connectors?" + new URLSearchParams({ modal: "add-custom-connector", connectorName: "StudySurf", connectorUrl: MCP }); };
+  // Not the prefilled link: with it Claude warns that the values come from outside.
+  go.onclick = async () => { try { await navigator.clipboard.writeText(MCP); } catch { return void alert(MCP); } location.href = "https://claude.ai/customize/connectors"; };
   const b = el("button", T.copy);
   b.onclick = async () => { await navigator.clipboard.writeText(MCP); b.textContent = T.copied; };
   show(el("h1", T.setup), el("p", T.intro, "lead"),
