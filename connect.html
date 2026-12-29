@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f7fbff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1a2b" media="(prefers-color-scheme: dark)">
 <title>StudySurf MCP</title>
-<link rel="icon" href="connect/zaino-tavola-fermo.webp">
+<link rel="icon" type="image/png" href="connect/icon-512.png">
 <style>
   @font-face { font-family:Dela; src:url(connect/dela.woff2) format("woff2"); font-display:swap; }
   @font-face { font-family:Rubik; src:url(connect/rubik.woff2) format("woff2"); font-weight:300 900; font-display:swap; }
@@ -86,7 +86,7 @@ const it = navigator.language.toLowerCase().startsWith("it");
 document.documentElement.lang = it ? "it" : "en";
 const T = it ? {
   setup: "Collega la tua AI a StudySurf", intro: "Incluso in tutti i piani a pagamento, Starter compreso.",
-  steps: ["In Claude apri Impostazioni → Connettori e aggiungi un connettore personalizzato.", "Incolla questo indirizzo:", "Accedi con lo stesso account di StudySurf e conferma."],
+  steps: ["In Claude apri Connettori (dentro Plugin o nelle Impostazioni), premi Aggiungi e scegli il connettore personalizzato.", "Scrivi il nome StudySurf e incolla questo indirizzo:", "Premi Connetti, accedi con lo stesso account di StudySurf e conferma."],
   copy: "Copia l'indirizzo", copied: "Copiato",
   needPlan: "Prima di collegarti apri StudySurf almeno una volta con il piano attivo.",
   login: "Accedi a StudySurf", loginText: "Usa lo stesso accesso che usi nell'app.", google: "Continua con Google",
@@ -98,7 +98,7 @@ const T = it ? {
   wait: "Un momento…", error: "Qualcosa non ha funzionato", retry: "Torna alla tua AI e riprova il collegamento.",
 } : {
   setup: "Connect your AI to StudySurf", intro: "Included in every paid plan, Starter too.",
-  steps: ["In Claude open Settings → Connectors and add a custom connector.", "Paste this address:", "Sign in with the same account you use in StudySurf and confirm."],
+  steps: ["In Claude open Connectors (inside Plugins or in Settings), press Add and choose the custom connector.", "Type the name StudySurf and paste this address:", "Press Connect, sign in with the same account you use in StudySurf and confirm."],
   copy: "Copy address", copied: "Copied",
   needPlan: "Before connecting, open StudySurf at least once with your plan active.",
   login: "Sign in to StudySurf", loginText: "Use the same sign-in you use in the app.", google: "Continue with Google",
