@@ -28,7 +28,7 @@
 <main>
 
 <h1>StudySurf — Privacy Policy</h1>
-<p class="updated">Last updated: 29 December 2026</p>
+<p class="updated">Last updated: 30 December 2026</p>
 
 <p>This Privacy Policy describes how StudySurf collects, uses and protects your personal data.</p>
 
@@ -42,11 +42,12 @@
   <li>Study content you create: tasks, exams, subjects, grades, class schedule, study sessions, timer presets and points. This includes the places you type in yourself — the classroom or address of a lesson, the location of an event, and any extra school or course you add. This content syncs to our database so it is available on all your devices.</li>
   <li>Activity log: when you complete, uncomplete or delete a task we record the action, the task title and the time, so your statistics and streaks stay correct across devices.</li>
   <li>Names of other people, if you choose to type them into your own content (for example a teacher's name on a class). This is yours alone: it is visible only to your account, it is never shown to other users or used by us for any purpose, and it is deleted with your account. The teacher names saved in your class schedule are replaced by neutral labels ("Teacher A", "Teacher B") before your schedule is sent to an AI feature; a name you type yourself into a message, or that appears in the text extracted from a photo, is sent as you wrote it.</li>
-  <li>AI requests: the text you submit to the AI features (AI chat, AI quiz, schedule import) is sent to our servers to generate the response, together with an anonymous token count used to enforce usage limits. Photos you select are processed entirely on your device — only the text extracted from them is sent, never the photo itself.</li>
+  <li>AI requests: the text you submit to the AI features (AI chat, AI quiz, schedule import) is sent to our servers to generate the response, together with an anonymous token count used to enforce usage limits. In the AI chat the request also includes your upcoming tasks and tests (subject, title, details, dates and study sessions) and how much free time you have each day, so the assistant can change, move or reorganize them: nothing changes until you accept. Photos you select are processed entirely on your device — only the text extracted from them is sent, never the photo itself.</li>
   <li>Subscription status: whether your account has an active premium subscription, and the anonymous Apple transaction identifier used to verify it. Payments are handled entirely by Apple; we never see your payment details.</li>
   <li>School-year Memories: when you finalise a school year, what you wrote in the keepsake syncs to our database so it survives a change of device — your mood rating, what you wrote about the year, your first-day letter and your end-of-year reply, your favourite subject, song and sport, the name you enter as best teacher, and the year's figures (study minutes, tasks completed, top subjects, best grades and average).</li>
   <li>Apple Calendar: if you grant calendar access, the app reads your events only to show them on your device next to your classes and tasks. Those events are never uploaded to our servers and we never see them. The app also keeps a calendar of its own, named "StudySurf", where it mirrors your tasks and classes so they appear in Apple Calendar; it never changes the events in your other calendars. You can turn the mirroring off, or refuse calendar access entirely, and the app still works.</li>
   <li>Memory photos: any photos you add to a school-year Memory (report card, class or cover photo and first/last-day photos) are stored ONLY on your device — they are the one part of a Memory that never leaves it. They are never uploaded to our servers, never synced to other devices and no one but you can see them. If you delete the app or the Memory, these photos are gone.</li>
+  <li>Notebooks: what you write or import into Notebooks (typed text, handwriting, chapter and test titles, AI summaries and the questions you got wrong). On the free plan it stays only on your device. With a plan it also syncs to our database, so you find it on all your devices. Photos and scans you place on a sheet always stay on your device and are never uploaded. When you ask the AI for a summary or a quiz, the text of that chapter — including what your device reads from your handwriting and photos — is sent as an AI request.</li>
 </ul>
 <p>We never read your device's location: the app does not ask for location access and does not use GPS. The only places we hold are the ones you type in yourself. We do not collect your contacts, advertising identifiers or browsing history, and we show no third-party advertising.</p>
 
@@ -73,17 +74,17 @@
 <p>To operate the app we rely on these service providers, which process data on our behalf:</p>
 <ul>
   <li>Supabase — authentication, database and AI request handling. All your account and study data is stored here, protected by row-level security so each user can only access their own data.</li>
-  <li>OpenAI — when you use an AI feature, the text of your request is forwarded to OpenAI to generate the response. Your name, email and account identifier are never sent. OpenAI does not use data submitted through its API to train its models, and retains it only briefly for abuse monitoring before deleting it.</li>
+  <li>OpenRouter — when you use an AI feature, the text of your request is forwarded through OpenRouter to the company that runs the AI model (currently Claude by Anthropic, run by Google or Amazon). Your name, email and account identifier are never sent. We only allow providers that do not use your text to train their models and do not store it after answering, except where a request has to be kept to prevent abuse or because the law requires it.</li>
   <li>Apple — subscription purchases and receipts (StoreKit).</li>
   <li>Google — only if you choose to sign in with Google, which shares your Google account name and email with the app.</li>
 </ul>
-<p>AI assistants you connect (such as Claude) — only if you connect one yourself. It receives the homework, tests, timetable and subjects it asks for and can add homework and tests. Its own privacy policy applies to what it receives.</p>
+<p>AI assistants you connect (such as Claude) — only if you connect one yourself. It receives the homework, tests, timetable (without teacher names), subjects and study statistics it asks for and can add homework, tests and lessons. Its own privacy policy applies to what it receives.</p>
 <p>International transfers: some of these providers process data outside the European Economic Area, including in the United States. Those transfers rely on the safeguards required by the GDPR — the European Commission's standard contractual clauses and, where applicable, the EU–US Data Privacy Framework — under the data processing terms we have accepted with each provider.</p>
 
 <h2>5. Data retention and security</h2>
 <ul>
   <li>Account data, study content, activity log and school-year Memories: kept for as long as your account exists. When you delete your account (Profile → Log Out → Delete Account), they are permanently removed from our database, immediately and without a recovery period.</li>
-  <li>AI requests: we do not store the text of your requests. It is sent to OpenAI to produce the answer and is retained by OpenAI for up to 30 days for abuse monitoring, then deleted. We keep only the number of tokens each request consumed, so we can enforce the annual limit of your plan.</li>
+  <li>AI requests: we do not store the text of your requests. It is used to produce the answer and is not kept afterwards, except where a provider has to keep a request to prevent abuse or because the law requires it. We keep only the number of tokens each request consumed and its cost, so we can enforce the limit of your plan.</li>
   <li>Subscription status: kept while your account exists, so premium stays active on your devices.</li>
   <li>Memory photos and other content marked as on-device: never sent to us, and removed when you delete them or uninstall the app.</li>
 </ul>
